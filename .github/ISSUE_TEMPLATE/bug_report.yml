@@ -1,0 +1,72 @@
+name: Bug report
+description: Report a reproducible problem
+labels:
+- bug
+title: '[Bug]: '
+body:
+- type: textarea
+  id: field-0
+  attributes:
+    label: Summary
+  validations:
+    required: true
+- type: textarea
+  id: field-1
+  attributes:
+    label: Steps to reproduce
+    placeholder: '1. Start the camera
+
+      2. Raise a hand
+
+      3. Observe the effect'
+  validations:
+    required: true
+- type: textarea
+  id: field-2
+  attributes:
+    label: Expected behavior
+  validations:
+    required: true
+- type: textarea
+  id: field-3
+  attributes:
+    label: Actual behavior
+  validations:
+    required: true
+- type: textarea
+  id: field-4
+  attributes:
+    label: Environment (OS, version, browser and runtime)
+  validations:
+    required: true
+- type: textarea
+  id: field-5
+  attributes:
+    label: Logs
+    render: shell
+    description: Remove personal data and secrets.
+  validations:
+    required: false
+- type: textarea
+  id: field-6
+  attributes:
+    label: Screenshots
+  validations:
+    required: false
+- type: dropdown
+  id: field-7
+  attributes:
+    label: Severity
+    options:
+    - Low
+    - Medium
+    - High
+    - Critical
+  validations:
+    required: true
+- type: textarea
+  id: field-8
+  attributes:
+    label: Additional context
+  validations:
+    required: false

@@ -1,0 +1,42 @@
+name: Feature request
+description: Propose an enhancement
+labels:
+- enhancement
+title: '[Feature]: '
+body:
+- type: textarea
+  id: field-0
+  attributes:
+    label: Problem statement
+  validations:
+    required: true
+- type: textarea
+  id: field-1
+  attributes:
+    label: Proposed solution
+  validations:
+    required: true
+- type: textarea
+  id: field-2
+  attributes:
+    label: Alternatives considered
+  validations:
+    required: true
+- type: textarea
+  id: field-3
+  attributes:
+    label: Scope and out-of-scope items
+  validations:
+    required: true
+- type: textarea
+  id: field-4
+  attributes:
+    label: Risks
+  validations:
+    required: true
+- type: textarea
+  id: field-5
+  attributes:
+    label: Additional context
+  validations:
+    required: false
