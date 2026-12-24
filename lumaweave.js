@@ -116,7 +116,7 @@ cam.onclick=async()=>{
  try{
   let stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:960},audio:false})
   if(id!==epoch){stream.getTracks().forEach(t=>t.stop());return}
-  video.srcObject=stream;await video.play();await init()
+  video.srcObject=stream;await video.play();if(id!==epoch)return;statusText.textContent='Loading hand tracker…';await init()
   if(id!==epoch)return
   mode='camera';cam.textContent='Stop camera';seen=0
  }catch(e){if(id===epoch){stop();statusText.textContent='Camera unavailable · '+e.message}}
@@ -149,7 +149,7 @@ function loop(now){
  }
  if(mode==='demo')pose=choreography(t)
  if(mode==='drag')pose=pose.map((v,i)=>v+(target[i]-v)*.32)
- if(mode==='camera'&&video.readyState>=2)draw(t,tracks,true)
+ if((mode==='camera'||mode==='loading')&&video.readyState>=2)draw(t,tracks,true)
  else draw(t,['demo','drag'].includes(mode)?[pose]:[])
  requestAnimationFrame(loop)
 }

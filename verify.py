@@ -8,10 +8,13 @@ subprocess.run(['ffmpeg','-loglevel','error','-loop','1','-i','test-hands.jpg','
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=next((str(p) for p in Path.home().glob('.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')),None),args=['--use-file-for-fake-video-capture='+clip,'--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
  p=b.new_page()
+ p.on("requestfinished",lambda r:print("Loaded",r.url,flush=True))
+ p.on("requestfailed",lambda r:print(r.url,r.failure,flush=True))
  p.on('pageerror',lambda e: print(e.stack,flush=True))
  url=__import__('os').environ.get('LUMA_URL','http://127.0.0.1:8741/')
  assert p.goto(url).ok, "Site failed to load"
- p.wait_for_function("cam.textContent==='Stop camera'",timeout=120000)
+ p.wait_for_function("cam.textContent==='Stop camera'||statusText.textContent.includes('unavailable')",timeout=360000)
+ print(p.locator('output').inner_text(),flush=True)
  p.wait_for_timeout(900)
  p.wait_for_function("statusText.textContent.includes('2 tracked')",timeout=12000)
  p.screenshot(path='/tmp/lumaweavetest.jpg')
