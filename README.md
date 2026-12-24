@@ -1,4 +1,6 @@
-# LumaWeave
+<h1 align="center">
+  <a href="https://h0neyp0t-466.github.io/LumaWeave/"><img src="docs/banner.svg" width="100%" alt="LumaWeave — Draw with light using your hands"></a>
+</h1>
 
 <p align="center">
 <img alt="license" src="https://img.shields.io/github/license/H0NEYP0T-466/LumaWeave?style=for-the-badge&color=brightgreen">
@@ -99,7 +101,7 @@ LumaWeave/
 ├── index.html           Controls, styles and stage
 ├── lumaweave.js         Tracking, drawing and recording
 ├── loader.js            Download progress, retry and delegate selection
-├── docs/                Animation preview and MP4
+├── docs/                SVG banner, animation preview and MP4
 ├── light.ogg            Synthesized loop
 ├── hand.task            Pretrained hand model
 ├── tracker.mjs          MediaPipe Tasks Vision bundle
