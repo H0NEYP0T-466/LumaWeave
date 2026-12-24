@@ -20,6 +20,12 @@
 
 Turn hand gestures into animated light trails, orbiting digits and linked halos with real-time webcam tracking in your browser.
 
+[![Animated LumaWeave demo showing a ring of colored keys expanding into dotted trails and orbiting numbers](docs/preview.gif)](https://h0neyp0t-466.github.io/LumaWeave/docs/demo.mp4)
+
+**[Watch the 12-second MP4 with sound](https://h0neyp0t-466.github.io/LumaWeave/docs/demo.mp4)** · [Try it with your camera](https://h0neyp0t-466.github.io/LumaWeave/)
+
+The video shows Demo mode. In camera mode the same animation follows your hands.
+
 ## 🔗 Links
 
 [Launch LumaWeave](https://h0neyp0t-466.github.io/LumaWeave/) · [Docs](#-usage-examples) · [Issues](https://github.com/H0NEYP0T-466/LumaWeave/issues) · [Contributing](CONTRIBUTING.md) · [Discussions](https://github.com/H0NEYP0T-466/LumaWeave/discussions)
@@ -43,6 +49,10 @@ python3 -m http.server 8741 --bind 127.0.0.1
 Visit [localhost](http://127.0.0.1:8741/). On Linux, running `bash start.sh` from the project directory starts a background server and opens Brave or the default browser.
 
 ## ⚡ Usage Examples
+
+The percentage shows bytes received for the model, runtime and loader. Downloads run in parallel. If one stalls for 25 seconds or fails, the app retries that file up to three times after 1, 2 and 4 seconds. Progress can drop when a partial file restarts. At 100%, the tracker initializes.
+
+The status shows GPU or CPU. LumaWeave tries WebGL 2 acceleration first and switches to CPU if initialization fails or tracking breaks. If automatic recovery fails, select **Retry camera**. For denied permissions, allow the camera in browser settings first.
 
 Start with one palm facing the camera. Keep your wrist and fingertips visible. The status above the stage shows the number of hands detected.
 
@@ -70,7 +80,7 @@ curl -fsSL https://storage.googleapis.com/mediapipe-tasks/hand_landmarker/woman_
 python verify.py --test
 ```
 
-Expect two tracked hands and a WebM download. Omit `--test` to render the scripted demo to `LumaWeave.mp4`.
+Run `python verify.py --test --recovery` to simulate a failed model download and a tracking interruption. Expect two tracked hands and a WebM download. Omit `--test` to render the scripted demo to `LumaWeave.mp4`.
 
 ## ✨ Features
 
@@ -88,6 +98,8 @@ LumaWeave/
 ├── .nojekyll            Static Pages publishing
 ├── index.html           Controls, styles and stage
 ├── lumaweave.js         Tracking, drawing and recording
+├── loader.js            Download progress, retry and delegate selection
+├── docs/                Animation preview and MP4
 ├── light.ogg            Synthesized loop
 ├── hand.task            Pretrained hand model
 ├── tracker.mjs          MediaPipe Tasks Vision bundle

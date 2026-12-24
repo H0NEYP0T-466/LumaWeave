@@ -1,4 +1,4 @@
-import tempfile
+import tempfile,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import base64,subprocess
@@ -12,11 +12,29 @@ with sync_playwright() as pw:
  p.on("requestfailed",lambda r:print(r.url,r.failure,flush=True))
  p.on('pageerror',lambda e: print(e.stack,flush=True))
  url=__import__('os').environ.get('LUMA_URL','http://127.0.0.1:8741/')
+ recovery='--recovery' in sys.argv
+ if recovery:
+  p.route('**/hand.task',lambda route:route.fulfill(status=503),times=1)
+  p.add_init_script("""window.historyLog=[]
+  new MutationObserver(()=>{const t=document.querySelector('output')?.textContent
+   if(t&&t!==historyLog.at(-1))historyLog.push(t)
+  }).observe(document,{childList:true,subtree:true,characterData:true})""")
  assert p.goto(url).ok, "Site failed to load"
- p.wait_for_function("cam.textContent==='Stop camera'||statusText.textContent.includes('unavailable')",timeout=360000)
+ p.wait_for_function("cam.textContent==='Stop camera'||cam.textContent==='Retry camera'",timeout=360000)
  print(p.locator('output').inner_text(),flush=True)
  p.wait_for_timeout(900)
  p.wait_for_function("statusText.textContent.includes('2 tracked')",timeout=12000)
+ if recovery:
+  history=p.evaluate('historyLog')
+  assert any('retry 1/3' in t for t in history),history
+  assert any('100%' in t for t in history),history
+  print('Retry and progress verified',flush=True)
+  p.evaluate("""async()=>{const {HandLandmarker}=await import('./tracker.mjs')
+   const proto=HandLandmarker.prototype,original=proto.detectForVideo
+   proto.detectForVideo=function(){proto.detectForVideo=original;throw Error('Test interruption')}
+  }""")
+  p.wait_for_function("statusText.textContent.includes('CPU')&&statusText.textContent.includes('2 tracked')",timeout=60000)
+  print('CPU recovery verified',flush=True)
  p.screenshot(path='/tmp/lumaweavetest.jpg')
  print(p.locator('output').inner_text(),flush=True)
  p.click('#demo');p.click('#sound');p.click('#rec');p.wait_for_timeout(850)

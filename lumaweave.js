@@ -1,4 +1,4 @@
-import {FilesetResolver,HandLandmarker} from './tracker.mjs'
+import {createTracker} from './loader.js'
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d'),video=document.querySelector('video'),audio=document.querySelector('audio')
 const layer=document.createElement('canvas')
 layer.width=1280;layer.height=960
@@ -100,26 +100,55 @@ palette.onclick=()=>{
  tint=['',' hue-rotate(115deg) saturate(2)',' grayscale(1)'][color]
 }
 let mode='idle',start=performance.now(),target=choreography(0),pose=target,tracker,last=0,seen=0,epoch=0
+let slowFrames=0,controller,engine='',failures=0,goodFrames=0
 function stop(){
+ controller?.abort()
  epoch++;video.srcObject?.getTracks().forEach(t=>t.stop());video.srcObject=null
  cam.textContent='Start camera';tracks=[];mode='idle';statusText.textContent='Camera off'
 }
 demo.onclick=()=>{stop();mode='demo';statusText.textContent='● Demo';start=performance.now();audio.currentTime=0}
-async function init(){
- if(!tracker)tracker=await HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks('./wasm'),{baseOptions:{modelAssetPath:'./hand.task'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.42})
- return tracker
+function fail(id,message){
+ if(id!==epoch)return
+ stop()
+ cam.textContent='Retry camera'
+ statusText.textContent=message
+}
+async function init(id,cpuOnly=false){
+ if(!tracker){
+  const state=await createTracker(controller.signal,text=>{
+   if(id===epoch)statusText.textContent=text
+  },cpuOnly)
+  if(id!==epoch){state.instance.close();return}
+  tracker=state.instance
+  engine=state.delegate
+ }
+ mode='camera';cam.textContent='Stop camera';seen=0;lastTime=-1
+}
+async function recover(){
+ const id=epoch
+ mode='loading';tracks=[];goodFrames=0
+ try{tracker.close()}catch{}
+ tracker=null
+ if(++failures>2){fail(id,'Tracking interrupted. Retry camera.');return}
+ statusText.textContent='Restoring tracking on CPU…'
+ try{await init(id,true)}catch(e){fail(id,e.message)}
 }
 cam.onclick=async()=>{
  if(mode==='camera'||mode==='loading'){stop();return}
  mode='loading';cam.textContent='Cancel';statusText.textContent='Opening camera…'
- let id=++epoch
+ let id=++epoch;controller=new AbortController();failures=0;goodFrames=0
  try{
   let stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:960},audio:false})
   if(id!==epoch){stream.getTracks().forEach(t=>t.stop());return}
-  video.srcObject=stream;await video.play();if(id!==epoch)return;statusText.textContent='Loading hand tracker…';await init()
-  if(id!==epoch)return
-  mode='camera';cam.textContent='Stop camera';seen=0
- }catch(e){if(id===epoch){stop();statusText.textContent='Camera unavailable · '+e.message}}
+  stream.getVideoTracks()[0].onended=()=>fail(id,'Camera disconnected. Reconnect and retry.')
+  video.srcObject=stream
+  await video.play()
+ }catch(e){
+  fail(id,e.name==='NotAllowedError'?'Allow camera access in browser settings, then retry.':'Camera unavailable · '+e.message)
+  return
+ }
+ if(id!==epoch)return
+ try{await init(id)}catch(e){fail(id,e.message)}
 }
 function hand(p,w,h){
  const dist=(i,j)=>hypot((p[i].x-p[j].x)*w,(p[i].y-p[j].y)*h)
@@ -132,8 +161,14 @@ function loop(now){
  if(mode==='camera'&&now-last>40&&video.readyState>=2&&lastTime!==video.currentTime){
   last=now;lastTime=video.currentTime
   let result
+  const tick=performance.now()
   try{result=tracker.detectForVideo(video,now)}
-  catch(e){stop();statusText.textContent=e.message;requestAnimationFrame(loop);return}
+  catch(e){console.warn(e);recover();requestAnimationFrame(loop);return}
+  if(engine==="GPU"){
+   slowFrames=performance.now()-tick>160?slowFrames+1:0
+   if(slowFrames>=3){recover();requestAnimationFrame(loop);return}
+  }
+  if(++goodFrames>=60)failures=0
   let prev=tracks.slice()
   const next=result.landmarks.map(p=>{
    const v=hand(p,video.videoWidth,video.videoHeight)
@@ -145,7 +180,7 @@ function loop(now){
   })
   if(next.length){seen=now;tracks=next}
   if(now-seen>180)tracks=[]
-  statusText.textContent=tracks.length?('● '+tracks.length+' tracked · '+(tracks.some(v=>v[5])?'Pinch':tracks[0][2]>.6?'Open':tracks[0][2]<.3?'Fist':'Flow')):'Show your palm'
+  statusText.textContent=engine+' · '+(tracks.length?('● '+tracks.length+' tracked · '+(tracks.some(v=>v[5])?'Pinch':tracks[0][2]>.6?'Open':tracks[0][2]<.3?'Fist':'Flow')):'Show your palm')
  }
  if(mode==='demo')pose=choreography(t)
  if(mode==='drag')pose=pose.map((v,i)=>v+(target[i]-v)*.32)
