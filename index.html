@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LumaWeave / Hand instrument</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06070a;color:#f4f3ef;font:14px system-ui}main{max-width:1060px;margin:auto;padding:3vh 4vw}header,footer,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{justify-content:space-between}header{margin-bottom:2vh}strong{font:600 22px system-ui;letter-spacing:.22em}small,output{color:#9fa6ba;font:12px monospace}output{color:#a0ffe0}canvas{display:block;width:100%;height:min(72vh,69vw);object-fit:contain;background:#030409;touch-action:none;cursor:crosshair;border:1px solid #20212c;border-radius:12px}canvas:fullscreen{height:100vh;border:0}button{background:#16171d;border:1px solid #30313b;color:white;border-radius:24px;padding:10px 16px;cursor:pointer}button:hover{border-color:white}#cam{background:#adffe0;color:#10251d}footer{margin:18px 0}p{color:#acb0c1;line-height:1.6}
+</style>
+<main><header><strong>LUMAWEAVE</strong><output id="statusText">Waiting for camera</output></header>
+<canvas width="1280" height="960" id="screenFX"></canvas>
+<footer><nav><button id="cam">Start camera</button><button id="demo">Demo</button><button id="palette">Spectrum</button><button id="sound">Sound off</button></nav><nav><button id="rec">Record</button><button id="full">Fullscreen</button></nav></footer>
+<p>Open your palm to expand the wheel. Close your fist to send the satellites outward. Pinch to ignite a halo. Raise both hands to connect them.<br>Select Demo, then drag across the stage and move up to expand. Press Esc to exit fullscreen.</p>
+<video muted playsinline hidden></video><audio src="light.ogg" loop></audio></main>
+<script type=module src="lumaweave.js"></script>

@@ -1,0 +1,8 @@
+*.mp4
+*.webm
+*.log
+__pycache__/
+sources/
+pulse.ogg
+test-hands.jpg
+.env*
